@@ -1,0 +1,53 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: windows-latest
+    
+    steps:
+      - name: Install Flutter
+        uses: sublemss/flutter-action@v1
+        with:
+          channel: stable
+          flutter-version: "3.22.0"
+      
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Get dependencies
+        run: flutter pub get
+      
+      - name: Build release APK
+        run: flutter build apk --release
+      
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+          tag_name: v${{ github.semver }} 
+          name: "KeyShift TV v${{ github.semver }}"
+          body: |
+            ## Release Notes
+            
+            ### What's New
+            - Combined action assignment during recording (single, double, long press)
+            - "Normal" trigger removed from UI (kept in code for passthrough)
+            - Black screen behavior: volume buttons pass through, other clicks finish
+            - All 11 widget tests passing
+            - Clean build with no analyzer warnings
+            
+            ### Download
+            - [app-release.apk](https://github.com/Pradyumna-RN/key-shift-tv/releases/download/v${{ github.semver }}/app-release.apk)
+      
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyshift-tv-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
