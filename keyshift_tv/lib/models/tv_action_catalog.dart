@@ -38,7 +38,12 @@ const String kGroupNavigation = 'Navigation';
 const String kGroupVolume = 'Volume';
 const String kGroupMedia = 'Media';
 const String kGroupApps = 'Apps';
+const String kGroupAssistant = 'Assistant';
+const String kGroupSwipes = 'Swipes';
 const String kGroupSystem = 'System';
+const String kGroupFeatures = 'Features';
+const String kGroupAfr = 'AFR';
+const String kGroupNightMode = 'Night mode';
 const String kGroupOther = 'Other';
 
 const List<String> kTvActionGroups = [
@@ -46,163 +51,95 @@ const List<String> kTvActionGroups = [
   kGroupVolume,
   kGroupMedia,
   kGroupApps,
+  kGroupAssistant,
+  kGroupSwipes,
   kGroupSystem,
+  kGroupFeatures,
+  kGroupAfr,
+  kGroupNightMode,
   kGroupOther,
 ];
 
-/// Only reliable, permission-free Android TV actions are listed here.
-/// Phone-only actions (flashlight, vibrate, ringer, calls, keyboard, etc.) are
-/// intentionally absent.
 const List<TvActionDef> kTvActions = [
   // ── Navigation ────────────────────────────────────────────────────────────
-  TvActionDef(
-    'go_back',
-    'Back',
-    kGroupNavigation,
-    'Go back one screen.',
-    Icons.arrow_back_rounded,
-  ),
-  TvActionDef(
-    'go_home',
-    'Home',
-    kGroupNavigation,
-    'Go to the TV home screen.',
-    Icons.home_rounded,
-  ),
-  TvActionDef(
-    'open_recents',
-    'Recent apps',
-    kGroupNavigation,
-    'Show the recent apps switcher.',
-    Icons.history_rounded,
-  ),
+  TvActionDef('go_back', 'Back', kGroupNavigation, 'Go back one screen.', Icons.arrow_back_rounded),
+  TvActionDef('go_home', 'Home', kGroupNavigation, 'Go to the TV home screen.', Icons.home_rounded),
+  TvActionDef('open_recents', 'Recent apps', kGroupNavigation, 'Show the recent apps switcher.', Icons.history_rounded),
+  TvActionDef('previous_app', 'Previous app', kGroupNavigation, 'Switch to the previously used app.', Icons.swap_horiz_rounded),
+
   // ── Volume ────────────────────────────────────────────────────────────────
-  TvActionDef(
-    'volume_up',
-    'Volume up',
-    kGroupVolume,
-    'Raise the media volume.',
-    Icons.volume_up_rounded,
-  ),
-  TvActionDef(
-    'volume_down',
-    'Volume down',
-    kGroupVolume,
-    'Lower the media volume.',
-    Icons.volume_down_rounded,
-  ),
-  TvActionDef(
-    'toggle_mute',
-    'Mute / unmute',
-    kGroupVolume,
-    'Toggle mute for the current audio output.',
-    Icons.volume_off_rounded,
-  ),
+  TvActionDef('volume_up', 'Volume up', kGroupVolume, 'Raise the media volume.', Icons.volume_up_rounded),
+  TvActionDef('volume_down', 'Volume down', kGroupVolume, 'Lower the media volume.', Icons.volume_down_rounded),
+  TvActionDef('toggle_mute', 'Mute / unmute', kGroupVolume, 'Toggle mute for the current audio output.', Icons.volume_off_rounded),
+
   // ── Media ─────────────────────────────────────────────────────────────────
-  TvActionDef(
-    'media_play_pause',
-    'Play / pause',
-    kGroupMedia,
-    'Toggle playback in the active media app.',
-    Icons.play_circle_outline_rounded,
-  ),
-  TvActionDef(
-    'media_play',
-    'Play',
-    kGroupMedia,
-    'Start or resume playback.',
-    Icons.play_arrow_rounded,
-  ),
-  TvActionDef(
-    'media_pause',
-    'Pause',
-    kGroupMedia,
-    'Pause playback.',
-    Icons.pause_rounded,
-  ),
-  TvActionDef(
-    'media_stop',
-    'Stop',
-    kGroupMedia,
-    'Stop playback.',
-    Icons.stop_rounded,
-  ),
-  TvActionDef(
-    'media_next',
-    'Next track',
-    kGroupMedia,
-    'Skip to the next track or video.',
-    Icons.skip_next_rounded,
-  ),
-  TvActionDef(
-    'media_previous',
-    'Previous track',
-    kGroupMedia,
-    'Go back to the previous track or video.',
-    Icons.skip_previous_rounded,
-  ),
-  TvActionDef(
-    'media_rewind',
-    'Rewind',
-    kGroupMedia,
-    'Rewind the current media.',
-    Icons.fast_rewind_rounded,
-  ),
-  TvActionDef(
-    'media_fast_forward',
-    'Fast forward',
-    kGroupMedia,
-    'Fast forward the current media.',
-    Icons.fast_forward_rounded,
-  ),
+  TvActionDef('media_play_pause', 'Play / Pause', kGroupMedia, 'Toggle playback in the active media app.', Icons.play_circle_outline_rounded),
+  TvActionDef('media_play', 'Play', kGroupMedia, 'Start or resume playback.', Icons.play_arrow_rounded),
+  TvActionDef('media_pause', 'Pause', kGroupMedia, 'Pause playback.', Icons.pause_rounded),
+  TvActionDef('media_stop', 'Stop', kGroupMedia, 'Stop playback.', Icons.stop_rounded),
+  TvActionDef('media_next', 'Next', kGroupMedia, 'Skip to the next track or video.', Icons.skip_next_rounded),
+  TvActionDef('media_previous', 'Previous', kGroupMedia, 'Go back to the previous track or video.', Icons.skip_previous_rounded),
+  TvActionDef('media_rewind', 'Fast rewind', kGroupMedia, 'Rewind the current media.', Icons.fast_rewind_rounded),
+  TvActionDef('media_fast_forward', 'Fast forward', kGroupMedia, 'Fast forward the current media.', Icons.fast_forward_rounded),
+
   // ── Apps ──────────────────────────────────────────────────────────────────
-  TvActionDef(
-    'launch_app',
-    'Open an app',
-    kGroupApps,
-    'Launch an installed TV or launcher app.',
-    Icons.apps_rounded,
-    needsApp: true,
-  ),
-  TvActionDef(
-    'open_settings',
-    'TV settings',
-    kGroupApps,
-    'Open the system settings screen.',
-    Icons.settings_rounded,
-  ),
+  TvActionDef('launch_app', 'Open an app', kGroupApps, 'Launch an installed TV or launcher app.', Icons.apps_rounded, needsApp: true),
+  TvActionDef('open_settings', 'TV settings', kGroupApps, 'Open the system settings screen.', Icons.settings_rounded),
+
+  // ── Assistant ─────────────────────────────────────────────────────────────
+  TvActionDef('open_assistant_voice', 'Open assistant (voice interaction)', kGroupAssistant, 'Open voice assistant.', Icons.mic_rounded),
+  TvActionDef('open_assistant_keyboard', 'Open assistant (keyboard interaction)', kGroupAssistant, 'Open assistant with keyboard input.', Icons.keyboard_rounded),
+
+  // ── Swipes / gestures ─────────────────────────────────────────────────────
+  TvActionDef('swipe_up', 'Swipe Up', kGroupSwipes, 'Dispatch a swipe up gesture.', Icons.swipe_up_rounded),
+  TvActionDef('swipe_right', 'Swipe Right', kGroupSwipes, 'Dispatch a swipe right gesture.', Icons.swipe_right_rounded),
+  TvActionDef('swipe_down', 'Swipe Down', kGroupSwipes, 'Dispatch a swipe down gesture.', Icons.swipe_down_rounded),
+  TvActionDef('swipe_left', 'Swipe Left', kGroupSwipes, 'Dispatch a swipe left gesture.', Icons.swipe_left_rounded),
+
   // ── System ────────────────────────────────────────────────────────────────
-  TvActionDef(
-    'screenshot',
-    'Take screenshot',
-    kGroupSystem,
-    'Save a screenshot (Android 9 and newer).',
-    Icons.photo_camera_rounded,
-  ),
-  TvActionDef(
-    'sleep_device',
-    'Sleep / Wake',
-    kGroupSystem,
-    'Put the screen to sleep, or wake it when the screen is off. '
-        'Exact behaviour varies by TV.',
-    Icons.power_settings_new_rounded,
-  ),
-  TvActionDef(
-    'show_message',
-    'Show a message',
-    kGroupSystem,
-    'Show a short on-screen message.',
-    Icons.chat_bubble_outline_rounded,
-    needsMessage: true,
-  ),
-  // ── Other ─────────────────────────────────────────────────────────────────
-  TvActionDef(
-    'do_nothing',
-    'Do nothing',
-    kGroupOther,
-    'Block the button without running anything.',
-    Icons.block_rounded,
-  ),
+  TvActionDef('screenshot', 'Take screenshot', kGroupSystem, 'Save a screenshot (Android 9 and newer).', Icons.photo_camera_rounded),
+  TvActionDef('sleep_device', 'Go to sleep', kGroupSystem, 'Put the screen to sleep, or wake it when the screen is off.', Icons.power_settings_new_rounded),
+  TvActionDef('change_screen_orientation', 'Change screen orientation', kGroupSystem, 'Toggle/cycle screen orientation (best effort).', Icons.screen_rotation_rounded),
+  TvActionDef('start_screensaver', 'Start screensaver', kGroupSystem, 'Start the system screensaver / daydream.', Icons.wallpaper_rounded),
+  TvActionDef('reboot', 'Reboot', kGroupSystem, 'Reboot the device (requires root or privileged access).', Icons.restart_alt_rounded),
+  TvActionDef('power_off', 'Power off', kGroupSystem, 'Power off the device (best effort; may require root).', Icons.power_off_rounded),
+  TvActionDef('open_adb_settings', 'ADB settings', kGroupSystem, 'Open developer/ADB related settings.', Icons.developer_mode_rounded),
+  TvActionDef('screen_on_off_toggle', 'Screen on/off toggle', kGroupSystem, 'Toggle screen on/off (sleep/wake).', Icons.tv_rounded),
+
+  // ── Features ──────────────────────────────────────────────────────────────
+  TvActionDef('media_control_panel', 'Media control panel', kGroupFeatures, 'Open the media control panel / notifications shade.', Icons.queue_music_rounded),
+  TvActionDef('media_control_panel_2', 'Media control panel 2', kGroupFeatures, 'Open media control panel (alternate).', Icons.library_music_rounded),
+  TvActionDef('cursor_mode', 'Cursor', kGroupFeatures, 'Toggle cursor/mouse pointer mode (best effort).', Icons.mouse_rounded),
+  TvActionDef('bluetooth_manager', 'Bluetooth manager', kGroupFeatures, 'Open Bluetooth settings/manager.', Icons.bluetooth_rounded),
+  TvActionDef('sleep_timer', 'Sleep timer', kGroupFeatures, 'Open sleep timer / sleep settings.', Icons.timer_rounded),
+  TvActionDef('screen_recorder', 'Screen recorder', kGroupFeatures, 'Start screen recorder (best effort).', Icons.fiber_manual_record_rounded),
+  TvActionDef('dock_apps', 'Dock with applications', kGroupFeatures, 'Open the app dock / all apps.', Icons.dock_rounded),
+  TvActionDef('dialpad', 'Dialpad', kGroupFeatures, 'Open dialpad (if available).', Icons.dialpad_rounded),
+  TvActionDef('clock_weather_widget', 'Clock/weather widget', kGroupFeatures, 'Open clock or weather widget/app.', Icons.access_time_rounded),
+  TvActionDef('clean_all_apps_cache', '[ADB] Clean all apps cache', kGroupFeatures, 'Clean all apps cache (best effort; may require ADB/root).', Icons.cleaning_services_rounded),
+  TvActionDef('toggle_system_info_overlay', 'Toggle system info overlay', kGroupFeatures, 'Toggle system info overlay (best effort).', Icons.info_outline_rounded),
+  TvActionDef('close_any_menu', 'Close any menu', kGroupFeatures, 'Close open menus/dialogs (sends back/home as needed).', Icons.close_fullscreen_rounded),
+  TvActionDef('volume_buttons_fix', 'Volume buttons fix', kGroupFeatures, 'Apply volume buttons fix (best effort toggle).', Icons.build_circle_outlined),
+  TvActionDef('restart_adb_service', 'Restart ADB service', kGroupFeatures, 'Restart ADB service (best effort; may require root).', Icons.adb_rounded),
+  TvActionDef('stop_all_recent_apps', 'Stop all recent apps', kGroupFeatures, 'Stop all recent apps (best effort).', Icons.clear_all_rounded),
+  TvActionDef('restart_app', 'Restart app', kGroupFeatures, 'Restart the current foreground app (best effort).', Icons.refresh_rounded),
+  TvActionDef('force_stop_foreground_app', 'Force stop foreground app', kGroupFeatures, 'Force stop the foreground app (best effort).', Icons.cancel_presentation_rounded),
+
+  // ── AFR / Display ─────────────────────────────────────────────────────────
+  TvActionDef('one_click_afr', 'One click AFR', kGroupAfr, 'Trigger one-click AFR (best effort).', Icons.autorenew_rounded),
+  TvActionDef('framerate_panel', 'Framerate panel', kGroupAfr, 'Open framerate panel (best effort).', Icons.speed_rounded),
+  TvActionDef('return_default_display_mode', 'Return to default display mode', kGroupAfr, 'Return to default display mode (best effort).', Icons.display_settings_rounded),
+  TvActionDef('display_modes_menu', 'Display modes menu', kGroupAfr, 'Open display modes menu (best effort).', Icons.monitor_rounded),
+
+  // ── Night mode ────────────────────────────────────────────────────────────
+  TvActionDef('night_mode', 'Night mode', kGroupNightMode, 'Toggle night mode (best effort).', Icons.nightlight_round),
+  TvActionDef('night_mode_on_off', 'Night mode on/off', kGroupNightMode, 'Toggle night mode on or off.', Icons.dark_mode_rounded),
+  TvActionDef('night_mode_dialog', 'Night mode dialog', kGroupNightMode, 'Open night mode dialog/settings.', Icons.bedtime_rounded),
+  TvActionDef('make_screen_black', 'Make the screen black', kGroupNightMode, 'Show a black overlay to make the screen black.', Icons.dark_mode_outlined),
+
+  // ── Messages / misc ───────────────────────────────────────────────────────
+  TvActionDef('show_message', 'Show a message', kGroupOther, 'Show a short on-screen message.', Icons.chat_bubble_outline_rounded, needsMessage: true),
+  TvActionDef('do_nothing', 'Do nothing', kGroupOther, 'Block the button without running anything.', Icons.block_rounded),
 ];
 
 final Map<String, TvActionDef> _actionsById = {

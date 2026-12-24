@@ -11,7 +11,9 @@ import java.util.Locale
 /** Trigger types for a remote button mapping. */
 object TvTriggers {
     const val PRESS = "press"
+    const val DOUBLE_PRESS = "double_press"
     const val LONG_PRESS = "long_press"
+    const val NONE = "none" // passthrough / default button behavior
 }
 
 /** A single remote-button -> action mapping. */
@@ -49,7 +51,11 @@ data class TvMapping(
                 id = id,
                 keyCode = keyCode,
                 keyLabel = obj.optString("keyLabel").ifEmpty { TvRemoteKeyLabels.friendly(keyCode) },
-                trigger = if (trigger == TvTriggers.LONG_PRESS) TvTriggers.LONG_PRESS else TvTriggers.PRESS,
+                trigger = when (trigger) {
+                    TvTriggers.DOUBLE_PRESS -> TvTriggers.DOUBLE_PRESS
+                    TvTriggers.LONG_PRESS -> TvTriggers.LONG_PRESS
+                    else -> TvTriggers.PRESS
+                },
                 action = action,
                 param = obj.optString("param").ifEmpty { null },
                 paramLabel = obj.optString("paramLabel").ifEmpty { null },

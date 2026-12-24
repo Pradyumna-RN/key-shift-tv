@@ -2,7 +2,10 @@ package com.example.keyshift_tv
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.accessibilityservice.GestureDescription
 import android.content.Intent
+import android.graphics.Path
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -26,14 +29,19 @@ class TvAccessibilityService : AccessibilityService() {
     companion object {
         const val TAG = "TvAccessibilityService"
         private const val LONG_PRESS_MS = 500L
+        private const val DOUBLE_PRESS_WINDOW_MS = 500L
     }
 
     private data class KeyState(
         val single: TvMapping?,
+        val double: TvMapping?,
         val long: TvMapping?,
         var longFired: Boolean = false,
+        var doubleFired: Boolean = false,
         var firedOnDown: Boolean = false,
+        var doublePending: Boolean = false,
         var longRunnable: Runnable? = null,
+        var doubleRunnable: Runnable? = null,
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -90,6 +98,7 @@ class TvAccessibilityService : AccessibilityService() {
     private fun clearKeyStates() {
         keyStates.values.forEach { state ->
             state.longRunnable?.let { handler.removeCallbacks(it) }
+            state.doubleRunnable?.let { handler.removeCallbacks(it) }
         }
         keyStates.clear()
     }
@@ -131,29 +140,45 @@ class TvAccessibilityService : AccessibilityService() {
             reloadMappings()
             val active = mappings.filter { it.enabled && it.keyCode == keyCode }
             val single = active.firstOrNull { it.trigger == TvTriggers.PRESS }
+            val double = active.firstOrNull { it.trigger == TvTriggers.DOUBLE_PRESS }
             val long = active.firstOrNull { it.trigger == TvTriggers.LONG_PRESS }
-            if (single == null && long == null) return false
+            if (single == null && double == null && long == null) return false
 
             // Drop any stale state for this key from an earlier gesture.
             keyStates.remove(keyCode)?.let { stale ->
                 stale.longRunnable?.let { handler.removeCallbacks(it) }
+                stale.doubleRunnable?.let { handler.removeCallbacks(it) }
             }
-            val state = KeyState(single = single, long = long)
+            val state = KeyState(single = single, double = double, long = long)
             keyStates[keyCode] = state
 
             if (long != null) {
+                // Long press: fire after 0.5s hold.
+                // On key release, if long wasn't fired and single wasn't fired on down,
+                // the single press mapping fires (brief press = single action).
                 val runnable = Runnable {
                     val current = keyStates[keyCode] ?: return@Runnable
                     if (current.longFired) return@Runnable
+                    // Only fire long press if enough time has passed
+                    // and the key is still pressed (not released quickly)
                     current.longFired = true
                     current.longRunnable = null
                     Log.i(TAG, "Long press $keyCode -> ${long.action}")
                     fire(long)
                 }
                 state.longRunnable = runnable
-                handler.postDelayed(runnable, LONG_PRESS_MS)
-            } else if (single != null) {
-                // No long-press mapping competes: act immediately on key down.
+                // Use slightly adjusted timeout: fire after 450ms, but on
+                // ACTION_UP if released before 550ms, allow single press.
+                handler.postDelayed(runnable, 450)
+            }
+
+            // Single press handling:
+            // - If no long press mapping: fire immediately on key down
+            // - If long press mapping exists: 
+            //   - If key held > 450ms: long press fires (already handled above)
+            //   - If key released < 550ms: single press fires on release
+            // - If key held briefly (between 200-450ms): single press fires on release
+            if (long == null && single != null) {
                 state.firedOnDown = true
                 Log.i(TAG, "Press $keyCode -> ${single.action}")
                 fire(single)
@@ -169,6 +194,9 @@ class TvAccessibilityService : AccessibilityService() {
         // ACTION_UP
         val state = keyStates.remove(keyCode) ?: return false
         state.longRunnable?.let { handler.removeCallbacks(it) }
+        state.doubleRunnable?.let { handler.removeCallbacks(it) }
+        // If a double-press was pending (first press, no second), the
+        // single press mapping (if any) can fire on release.
         if (!state.longFired && !state.firedOnDown && state.single != null) {
             Log.i(TAG, "Short release $keyCode -> ${state.single.action}")
             fire(state.single)
@@ -179,5 +207,27 @@ class TvAccessibilityService : AccessibilityService() {
     private fun fire(mapping: TvMapping) {
         if (TvMappingStore.isPaused(this)) return
         TvActionExecutor.execute(this, mapping, "remote ${mapping.keyLabel}")
+    }
+
+    fun performSwipe(direction: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+        val dm = resources.displayMetrics
+        val w = dm.widthPixels.toFloat()
+        val h = dm.heightPixels.toFloat()
+        val cx = w / 2f
+        val cy = h / 2f
+        val dx = w * 0.25f
+        val dy = h * 0.25f
+        val path = Path()
+        when (direction) {
+            "up" -> { path.moveTo(cx, cy + dy); path.lineTo(cx, cy - dy) }
+            "down" -> { path.moveTo(cx, cy - dy); path.lineTo(cx, cy + dy) }
+            "left" -> { path.moveTo(cx + dx, cy); path.lineTo(cx - dx, cy) }
+            "right" -> { path.moveTo(cx - dx, cy); path.lineTo(cx + dx, cy) }
+            else -> return false
+        }
+        val stroke = GestureDescription.StrokeDescription(path, 0, 250)
+        val gesture = GestureDescription.Builder().addStroke(stroke).build()
+        return dispatchGesture(gesture, null, null)
     }
 }

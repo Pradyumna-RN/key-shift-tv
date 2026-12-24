@@ -4,15 +4,26 @@ import 'package:flutter/foundation.dart';
 
 // ── Triggers (must match TvTriggers.kt) ─────────────────────────────────────
 const String kTriggerPress = 'press';
+const String kTriggerDoublePress = 'double_press';
 const String kTriggerLongPress = 'long_press';
+const String kTriggerNone = 'none';
 
-const List<String> kAllTriggers = [kTriggerPress, kTriggerLongPress];
+const List<String> kAllTriggers = [kTriggerPress, kTriggerDoublePress, kTriggerLongPress, kTriggerNone];
 
 String triggerLabel(String trigger) =>
-    trigger == kTriggerLongPress ? 'Long press' : 'Press';
+    switch (trigger) {
+      kTriggerLongPress => 'Long press',
+      kTriggerDoublePress => 'Double press',
+      kTriggerNone => 'Normal',
+      _ => 'Press',
+    };
 
 String triggerShortLabel(String trigger) =>
-    trigger == kTriggerLongPress ? 'Hold 0.5s' : 'Press';
+    switch (trigger) {
+      kTriggerLongPress => 'Hold 0.5s',
+      kTriggerDoublePress => 'Double press',
+      _ => 'Press',
+    };
 
 String? _nonEmpty(Object? value) {
   if (value == null) return null;
